@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>场景草图</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+  <header>
+    <section class="paper-bar">
+      <nav class="segmented views" aria-label="视图">
+        <button data-view="top">俯视</button>
+        <button data-view="side">侧视</button>
+        <button data-view="persp" aria-pressed="true">透视</button>
+      </nav>
+      <div class="writeback">
+        <nav class="segmented modes" aria-label="回写">
+          <button data-mode="off">无</button>
+          <button data-mode="raw_dump">全量</button>
+          <button data-mode="progressive" aria-pressed="true">渐进</button>
+        </nav>
+        <input id="level" type="range" aria-label="回写层级" min="1" max="3" step="1" value="1">
+      </div>
+    </section>
+    <section class="actions">
+      <button id="clear" aria-label="新建空白画布" data-icon="new"></button>
+      <button id="import" aria-label="导入草图" data-icon="import"></button>
+      <input type="file" id="file" accept=".json" hidden>
+      <button id="example" data-icon="scene">示例</button>
+      <i></i>
+      <button id="undo" aria-label="撤销" data-icon="undo" disabled></button>
+      <button id="redo" aria-label="重做" data-icon="redo" disabled></button>
+      <div class="export-wrap">
+        <button id="export" data-icon="export" aria-expanded="false">导出</button>
+        <div id="formats" hidden>
+          <a href="#" download="scene.glb">GLB</a>
+          <a href="#" download="sketch.json">JSON</a>
+        </div>
+      </div>
+    </section>
+  </header>
+  <div id="notice" role="status" hidden>
+    <span id="message"></span>
+    <button id="discard">关闭</button>
+  </div>
+  <main>
+    <section id="paper">
+      <canvas id="sketch" aria-label="草图画布"></canvas>
+      <nav class="brushes" aria-label="绘图工具">
+        <button data-tool="cliff" aria-label="悬崖" data-icon="cliff"></button>
+        <button data-tool="path" aria-label="道路" data-icon="path" aria-pressed="true"></button>
+        <button data-tool="arch" aria-label="拱门" data-icon="arch"></button>
+        <button data-tool="pillar" aria-label="石柱" data-icon="pillar"></button>
+        <i></i>
+        <button data-tool="modify" data-icon="modify" aria-label="修改" title="修改"></button>
+        <button data-tool="erase" data-icon="erase" aria-label="橡皮"></button>
+        <button data-tool="accept" data-icon="accept" aria-label="采纳"></button>
+        <button data-tool="reject" data-icon="reject" aria-label="拒绝"></button>
+      </nav>
+      <button id="reconcile" data-icon="align" hidden>协调比例</button>
+    </section>
+    <section id="model">
+      <canvas id="viewport" aria-label="三维场景"></canvas>
+      <button id="sync" data-icon="sync" aria-label="同步相机" aria-pressed="false"></button>
+    </section>
+  </main>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>
