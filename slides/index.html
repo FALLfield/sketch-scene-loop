@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SketchSceneLoop — Haoxuan Xie</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./slides.css">
+  <script defer src="./slides.js"></script>
+</head>
+<body>
+<main aria-label="SketchSceneLoop" aria-roledescription="slide deck">
+  <section id="slide-1" class="active cover" aria-labelledby="title">
+    <div>
+      <h1 tabindex="-1" id="title">SketchSceneLoop</h1>
+      <p class="subtitle">Iterative Multi-View 2D Sketching for 3D Game Scenes with Selective, <span style="white-space: nowrap">Ink-Preserving</span> 3D-to-2D Write-Back</p>
+      <p class="author">Haoxuan Xie</p>
+      <div class="actions">
+        <a href="../" class="cta">Try Live Demo →</a>
+        <a href="../" class="url">fall-f.com/sketch-scene-loop/</a>
+      </div>
+    </div>
+    <img class="enter" src="./assets/panel_c_modify_sync.png" width="1205" height="650" alt="An edited pillar in the sketch and the corresponding pillar in the 3D ruins">
+  </section>
+
+  <section id="slide-2" inert aria-labelledby="workflows">
+    <h2 tabindex="-1" id="workflows">Two Flawed Workflows in 3D Scene Creation</h2>
+    <div class="flows enter">
+      <figure>
+        <h3>Disconnected Manual Tools</h3>
+        <svg viewBox="0 0 600 208" role="img" aria-label="An edit to the 3D greybox invalidates the original sketch and paint-over">
+          <g class="line">
+            <path d="M32 99q33-20 45-11l40-12 26 7M41 93l-1-64 16-6 22 5v44l-4-36M55 94l1-71m0 22 24-5m-5 18q26-32 46-7l-1 29m-12-1q-2-41-31-10m-9 23 40-4M33 49l57-12"/>
+            <path d="M166 61h45l-8-7m8 7-8 7M389 61h45l-8-7m8 7-8 7"/>
+            <g id="gate">
+              <path d="M245 81l20-9 88 8v7l-60 17-48-17z" fill="var(--inset)"/>
+              <path d="M245 81l48 16 60-17m-60 17v7M258 80V25l22 6v55z" fill="var(--rule)"/>
+              <path d="M258 25l18-5 22 6-18 5m0 55 18-5V26M298 46l35-9 10 4v 39l-10 3-10-4V55l-25 6z" fill="var(--surface)"/>
+              <path d="M298 52l35-9v40m0-40 10-2m-20 14 10-3M280 31v55"/>
+            </g>
+            <g transform="translate(215)" stroke="var(--blue)">
+              <use href="#gate"/>
+              <path d="M253 77l-2-22 5 1 4-18 4 7 4-6 1 18 5 1 2 23zM304 83l6-13 3 4 5-11 4 10 7 5z" fill="var(--blue)"/>
+              <path d="M293 92l21-9m-12 10 14-6m-55-57 15 5m-15 1 15 5m-15 1 15 5"/>
+            </g>
+            <circle cx="524" cy="26" r="10" fill="var(--rust)" stroke="none"/>
+            <path class="fault" d="M300 161v14h-85l-7 10-6-20-7 10H86v-13m-6 7 6-7 6 7"/>
+          </g>
+          <text x="86" y="128">2D Sketch</text>
+          <text x="300" y="128">3D Greybox<tspan x="300" dy="21">(Blender / Unreal)</tspan></text>
+          <text x="515" y="128">2D Paint-over<tspan x="515" dy="21">(Photoshop)</tspan></text>
+          <text class="warning" x="300" y="204">3D edit breaks 2D drawing</text>
+        </svg>
+      </figure>
+      <figure>
+        <h3>End-to-End “Gacha” AI</h3>
+        <svg viewBox="0 0 600 208" role="img" aria-label="A single sketch becomes a monolithic mesh with no stable local edits">
+          <g class="line">
+            <path d="M68 27h121v70h-90L77 108l5-11H68zM85 45h50m-50 9h30m-30 10h17m7 21 17-2V65q15-35 42-5l2 24-11-3V65q-6-15-22-1l-1 20 42 2"/>
+            <path d="M221 62h59m32 0h61l-8-7m8 7-8 7"/>
+            <path class="fault" d="M300 42l-14 22h17l-13 21"/>
+            <g transform="translate(148 -4) scale(1.08)" stroke="var(--blue)">
+              <use href="#gate"/>
+              <path d="M245 81l35 5 13 11 40-14 20-3m-95 0 22-24-22-31 22 6-22 26 22 29 18-25-18-5 18-30m0 20 35-3-35 18 25-6 10 28 10-42-20 14m-25-29-40-1" stroke-width="1.1"/>
+              <path class="fault" d="M310 34l-6 14 10 3-5 15M267 37l-4 13 8 8-5 10"/>
+            </g>
+          </g>
+          <text x="131" y="136">Prompt / Single Sketch</text>
+          <text x="472" y="136">Monolithic 3D Mesh</text>
+          <text class="warning" x="300" y="204">Slow · Uneditable mesh · Local fix drifts unedited areas</text>
+        </svg>
+      </figure>
+    </div>
+    <div class="prior enter">
+      <div class="legend">
+        <span><i></i><em>Block-and-Detail</em> · Sarukkai et al., ACM UIST 2024</span>
+        <span><i></i><em>DoodleAssist</em> · Mo et al., IEEE TVCG 2025</span>
+      </div>
+      <div class="pair"><strong>User Alignment</strong>
+        <div><div class="bar" style="--value:19%">19%</div><div class="bar" style="--value:81%">81%</div></div>
+      </div>
+      <div class="pair"><strong>Artist Satisfaction</strong>
+        <div><div class="bar" style="--value:31%">31%</div><div class="bar" style="--value:87%">87%+</div></div>
+      </div>
+    </div>
+    <p class="takeaway">Protecting unedited strokes transforms artist control — reported in 2D, still open for multi-view 3D scenes.</p>
+  </section>
+
+  <section id="slide-3" inert aria-labelledby="architecture">
+    <h2 tabindex="-1" id="architecture">Planned Two-Speed Modular Loop</h2>
+    <svg class="loop enter" viewBox="0 0 1320 390" role="img" aria-label="Planned loop between three sketch views, on-demand asset generation, fast geometric edits and selective guide lines">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5 0 10z" fill="var(--ink)"/>
+        </marker>
+        <marker id="guideArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5 0 10z" fill="var(--blue)"/>
+        </marker>
+        <marker id="liveArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5 0 10z" fill="var(--rust)"/>
+        </marker>
+      </defs>
+      <g id="sheet" class="node" transform="translate(2 16)">
+        <rect width="325" height="270"/>
+        <text x="162" y="41" class="nodeTitle">Multi-View 2D Sketch Sheet</text>
+        <g class="line" transform="translate(18 64)">
+          <path d="M0 0h132v122H0zM0 61h132M145 0h144v122H145z" stroke="var(--rule)"/>
+          <path d="M25 12q-25 23 0 30l32-2 21-14-25-14zM79 27q44-5 45 14t-53 4zM70 30l11 7m-18-3 12 7M11 107l13-11h36V74H50v22h29l8 13h37"/>
+          <path d="M39 8v48m0 12v47M29 20h19v12H29zM28 96V79h13v17m48 10V85h8v23" stroke="var(--rust)"/>
+          <use href="#gate" transform="translate(-110 -9) scale(1.1)" stroke="var(--blue)"/>
+        </g>
+        <text x="162" y="221">Top layout · Side depth slice</text>
+        <text x="162" y="247">Perspective check</text>
+      </g>
+      <g id="core" class="node" transform="translate(480 16)">
+        <rect width="360" height="270"/>
+        <text x="180" y="41" class="nodeTitle">Two-Speed Modular 3D Core</text>
+        <g id="agent">
+          <rect x="12" y="60" width="336" height="101" class="agent"/>
+          <text x="180" y="87" class="strong">AI Agent (on demand)</text>
+          <text x="180" y="112">Build or restyle one reusable asset</text>
+          <text x="180" y="134">Tower, gate or ruin · Optional voice cue</text>
+          <text x="180" y="155">“reflective glass”</text>
+        </g>
+        <g id="geometry">
+          <rect x="12" y="171" width="336" height="87" class="geometry"/>
+          <text x="180" y="198" class="strong">Fast Geometry (ms)</text>
+          <text x="180" y="222">Move, rotate, scale, copy, ground</text>
+          <text x="180" y="244">Undo / Redo</text>
+        </g>
+      </g>
+      <g id="write" class="node" transform="translate(993 16)">
+        <rect width="325" height="270"/>
+        <text x="162" y="41" class="nodeTitle">Selective 3D→2D Write-Back</text>
+        <g class="line" transform="translate(0 76)">
+          <path id="arch" d="M28 92V42a34 34 0 0 1 68 0v50H81V42a19 19 0 0 0-38 0v50z" stroke-width="3"/>
+          <g stroke="var(--blue)" stroke-width="1.5">
+            <path id="guides" d="M23 45h25m29 0h25M62 5v22M26 69h19m34 0h19"/>
+            <use href="#guides" x="100"/>
+            <use href="#guides" x="200"/>
+            <path id="structure" d="M134 22l13 9m43-9-13 9m-51 25h19m34 0h19m-72 24h19m34 0h19"/>
+            <use href="#structure" x="100"/>
+            <path d="M248 10l6 14m22-14-6 14m-41 10 15 4m51-4-15 4m-50 14h13m38 0h15m-64 10h10m39 0h15m-65 14h12m38 0h13m-64 10h13m38 0h14"/>
+          </g>
+          <use href="#arch" x="100"/><use href="#arch" x="200"/>
+        </g>
+        <text x="162" y="201">Slice-filtered Top / Side / Persp lines</text>
+        <text x="162" y="224">L1 → L3 tiers</text>
+        <text x="162" y="247">Human ink locked (✓ / × / erase)</text>
+      </g>
+      <g class="signals wide">
+        <g data-signal="input">
+          <path d="M327 124H478" pathLength="1"/>
+          <text x="403" y="86">sketch / edit<tspan x="403" dy="22">+ voice tag</tspan></text>
+        </g>
+        <g data-signal="live">
+          <path d="M480 193H329" pathLength="1"/>
+          <text x="403" y="221">live 3D view<tspan x="403" dy="22">&amp; glTF assets</tspan></text>
+        </g>
+        <g data-signal="changes">
+          <path d="M840 167H991" pathLength="1"/>
+          <text x="916" y="128">changed<tspan x="916" dy="22">assets only</tspan></text>
+        </g>
+        <g data-signal="return">
+          <path d="M1155 286v15q0 44-44 44H209q-44 0-44-44v-13" pathLength="1"/>
+          <text x="660" y="332">editable guide lines across all 3 views · target zero drift on untouched assets</text>
+        </g>
+      </g>
+      <g class="signals narrow">
+        <g data-signal="input"><path d="M92 276v88" pathLength="1"/><text x="153" y="310">sketch / edit<tspan x="153" dy="21">+ voice tag</tspan></text></g>
+        <g data-signal="live"><path d="M364 366v-88" pathLength="1"/><text x="300" y="310">live 3D view<tspan x="300" dy="21">&amp; glTF assets</tspan></text></g>
+        <g data-signal="changes"><path d="M115 636v73" pathLength="1"/><text x="232" y="678">changed assets only</text></g>
+        <g data-signal="return"><path d="M207 981v70H17V146h44" pathLength="1"/><text x="220" y="1081">editable guide lines across all 3 views<tspan x="220" dy="24">target zero drift on untouched assets</tspan></text></g>
+      </g>
+    </svg>
+    <div class="steps enter" role="group" aria-label="Planned workflow">
+      <button data-flow="sheet input" data-detail="Sketch a floor plan and place landmarks in the top view.">Top-Down Blockout</button>
+      <button data-flow="core agent input live" data-detail="Build each landmark as a separate glTF asset with an optional voice cue.">Coarse Modular 3D</button>
+      <button data-flow="sheet live return" data-detail="Check layout, height and perspective in three linked views.">Linked 3-View Sheet</button>
+      <button data-flow="sheet input core agent" data-detail="Isolate a depth slice and draw a reusable asset in side view.">Side Depth-Slice Asset</button>
+      <button data-flow="core geometry changes write return" data-detail="Transform an asset and review only its changed guides, from outline to detail.">Fast Edit &amp; L1–L3 Write-Back</button>
+    </div>
+    <p class="detail" aria-live="polite">Generate assets on demand and keep geometric edits local.</p>
+  </section>
+
+  <section id="slide-4" inert aria-labelledby="comparison">
+    <h2 tabindex="-1" id="comparison">No Existing System Closes the Modular Ink-Safe Loop</h2>
+    <div class="comparison enter">
+      <div>
+        <table aria-label="Ten systems compared with the planned SketchSceneLoop design">
+          <thead>
+            <tr><th>System</th><th>Venue</th><th>Multi-2D</th><th>Mod. 3D</th><th>3D→2D Edit</th><th>Ink Safe</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mental Canvas</th><td>PG 2007</td><td><b class="partial">△</b></td><td><b class="partial">△</b></td><td><b class="absent">×</b></td><td><b class="yes">✓</b></td></tr>
+            <tr><th scope="row">ShadowDraw</th><td>SIGGRAPH 2011</td><td><b class="absent">×</b></td><td><b class="absent">×</b></td><td><b class="absent">×</b></td><td><b class="yes">✓</b></td></tr>
+            <tr><th scope="row">Neural Strokes</th><td>ICCV 2021</td><td><b class="absent">×</b></td><td><b class="absent">×</b></td><td><b class="partial">△</b> (1-way)</td><td><b class="absent">×</b></td></tr>
+            <tr><th scope="row">Region-Aware</th><td>CGF 2024</td><td><b class="absent">×</b></td><td><b class="absent">×</b></td><td><b class="partial">△</b> (static)</td><td><b class="absent">×</b></td></tr>
+            <tr><th scope="row">Sketch2Scene</th><td>arXiv 2024</td><td><b class="absent">×</b></td><td><b class="partial">△</b> (2.5D)</td><td><b class="absent">×</b></td><td><b class="absent">×</b></td></tr>
+            <tr><th scope="row">Neural Canvas</th><td>CHI 2024</td><td><b class="absent">×</b> (3D)</td><td><b class="yes">✓</b></td><td><b class="absent">×</b></td><td><b class="partial">△</b></td></tr>
+            <tr><th scope="row">DoodleAssist</th><td>TVCG 2025</td><td><b class="absent">×</b> (2D)</td><td><b class="absent">×</b></td><td><b class="absent">×</b></td><td><b class="yes">✓</b></td></tr>
+            <tr><th scope="row">SketchAloud</th><td>UIST 2026</td><td><b class="partial">△</b></td><td><b class="yes">✓</b></td><td><b class="absent">×</b></td><td><b class="absent">×</b></td></tr>
+            <tr><th scope="row">SENS</th><td>CGF 2024</td><td><b class="absent">×</b></td><td><b class="absent">×</b> (obj)</td><td><b class="partial">△</b> (Canny)</td><td><b class="absent">×</b></td></tr>
+            <tr><th scope="row">Blender 4.5 Line Art</th><td>2025</td><td><b class="partial">△</b></td><td><b class="yes">✓</b></td><td><b class="partial">△</b> (bake)</td><td><b class="absent">×</b></td></tr>
+            <tr><th scope="row">SketchSceneLoop (Ours)</th><td>Planned</td><td><b class="yes">✓</b></td><td><b class="yes">✓</b></td><td><b class="yes">✓</b> (L1–L3)</td><td><b class="yes">✓</b></td></tr>
+          </tbody>
+        </table>
+        <p class="key"><b class="yes">✓</b> supported · <b class="partial">△</b> partial/destructive · <b class="absent">×</b> absent · Region-Aware audited via abstract/teaser (full Wiley PDF pending campus access).</p>
+      </div>
+      <aside>
+        <article>
+          <h3>SENS <small>(CGF 2024)</small></h3>
+          <p>The closest loop handles one object. Four lines in <code>ui_sketch/sketch_main.py</code> overwrite strokes with a flat <code>GaussianBlur + Canny</code> raster. No vector IDs survive.</p>
+        </article>
+        <article>
+          <h3>Blender 4.5 Line Art</h3>
+          <p>Baking breaks live links. Clearing the bake erases user strokes on the same layer and re-chains lines globally.</p>
+        </article>
+      </aside>
+    </div>
+  </section>
+
+  <section id="slide-5" inert aria-labelledby="evidence">
+    <h2 tabindex="-1" id="evidence">Early Web Probe: Selective Write-Back &amp; Sub-15 ms Edits</h2>
+    <div class="evidence enter">
+      <div class="viewer">
+        <div role="tablist" aria-label="Probe captures">
+          <button role="tab" id="rough" aria-controls="l1" aria-selected="false" tabindex="-1">Rough L1</button>
+          <button role="tab" id="progressive" aria-controls="l3" aria-selected="true">Progressive L3</button>
+          <button role="tab" id="modify" aria-controls="sync" aria-selected="false" tabindex="-1">Direct Modify</button>
+          <button role="tab" id="raw" aria-controls="dump" aria-selected="false" tabindex="-1">Raw Dump</button>
+        </div>
+        <div class="panels">
+          <figure role="tabpanel" id="l1" aria-labelledby="rough" aria-hidden="true">
+            <img src="./assets/panel_a_rough_l1.png" alt="Rough arches and islands with sparse blue outlines">
+            <figcaption>12 rough strokes + 41 selective blue guide lines</figcaption>
+          </figure>
+          <figure role="tabpanel" id="l3" aria-labelledby="progressive" aria-hidden="false">
+            <img src="./assets/panel_b_prog_l3.png" alt="Progressive stonework guides around the black hand-drawn arch">
+            <figcaption>3/650 ink overlap (0.46%) — 97% lower than raw edge dump</figcaption>
+          </figure>
+          <figure role="tabpanel" id="sync" aria-labelledby="modify" aria-hidden="true">
+            <img src="./assets/panel_c_modify_sync.png" alt="Stretched pillar shown in the sketch and shaded 3D scene">
+            <figcaption>Pillar stretched 1.36 → 3.16 m; both views sync at 0.0 px untouched drift</figcaption>
+          </figure>
+          <figure role="tabpanel" id="dump" aria-labelledby="raw" aria-hidden="true">
+            <img src="./assets/panel_d_raw_dump.png" alt="Unfiltered blue mesh triangles cover the drawing">
+            <figcaption>1,764/11,190 ink overlap (15.8%) — dense triangle edges clutter user ink</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="metrics">
+        <div>
+          <h3>Starter Perspective Overlap <small>(r ≤ 5 px)</small></h3>
+          <div class="measure"><span>Raw</span><div class="bar" style="--value:100%"></div><strong>15.8%</strong> (1,764/11,190)</div>
+          <div class="measure"><span>Prog. L3</span><div class="bar" style="--value:2.91%"></div><strong>0.46%</strong> (3/650) <b class="yes">−97%</b></div>
+        </div>
+        <div>
+          <h3>4-Gesture Plan Overlap</h3>
+          <p>Raw 137 (JS) / 135 (Py) of 2,716 → Prog. L3 <strong>0/108</strong> (JS) / <strong>0/112</strong> (Py)</p>
+        </div>
+        <div class="timings">
+          <div><h3>Untouched Drift</h3><small>+1 m arch lift</small>
+            <p><strong>0.0 px</strong> mean &amp; max</p>
+          </div>
+          <div><h3>Pointer-Drag Handler</h3><small>Browser JS, excl. paint</small>
+            <p><strong>11.1 ms</strong> median · <strong>14.1 ms</strong> p95</p>
+          </div>
+        </div>
+        <div>
+          <h3>Zero-Backend Static Build</h3>
+          <p>17 files · 828 KB · 135-part watertight .glb · 140/140 tests</p>
+        </div>
+        <p class="scope"><b>Scope limit:</b> verified on 4 fixed primitives only. Lacks side-view depth slicing, reusable asset lifting/rotation, and breaks under 20–60 px rough human deviation on arbitrary 3D meshes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="slide-6" inert aria-labelledby="questions">
+    <h2 tabindex="-1" id="questions">Research Questions &amp; Unsolved Graphics Core</h2>
+    <div class="questions enter">
+      <div class="research">
+        <article>
+          <h3>RQ1</h3>
+          <p>How can artists sketch a top-down layout, draw standalone 3D assets in side view, and move, rotate, scale, or reuse them without leaving the 2D canvas?</p>
+          <small>Placement accuracy · reuse/edit count · time · NASA-TLX</small>
+        </article>
+        <article>
+          <h3>RQ2</h3>
+          <p>How can 3D assets return editable guide lines to the 2D sketch without overwriting user strokes or cluttering the page?</p>
+          <small>Ink overlap · untouched drift (px) · side clutter · latency (ms)</small>
+        </article>
+        <article>
+          <h3>RQ3</h3>
+          <p>Compared with traditional 2D+3D pipelines and end-to-end AI generators, how does this loop affect creative control, spatial accuracy, and iteration speed?</p>
+          <small>Within-subjects (N = 12–16, 60–90 min) vs. 2D+Blender &amp; gacha AI + raw-line ablation</small>
+        </article>
+      </div>
+      <aside class="challenge">
+        <h3>Paper 2 · SIGGRAPH / TOG</h3>
+        <p>Separating AI asset generation from local edits aims to reduce latency. The 4-primitive probe’s drag handler took a median of 11.1 ms, excluding paint. The open problem is aligning 3D contours with rough human ink.</p>
+        <article>
+          <svg viewBox="0 0 74 72" aria-hidden="true" class="line">
+            <path d="M8 61q-2-20 4-38C17 9 37 5 44 12S62 26 59 53"/>
+            <path stroke="var(--blue)" stroke-dasharray="4 4" d="M15 66V41a25 25 0 0 1 50 0v25"/>
+            <path class="fault" d="M28 41L18 31m0 6v-6h6m22-1V17l-4 5m4-5 4 5"/>
+          </svg>
+          <h4>Non-Rigid Rough-Ink Alignment</h4>
+          <p>Fuse arbitrary 3D contours into sketches 20–60 px off perspective without double lines or straightening the artist’s strokes.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 74 72" aria-hidden="true" class="line">
+            <path d="M8 22l31-14 26 15v29L34 66 8 50z" fill="var(--tint)"/>
+            <path d="M8 22l26 15 31-14M34 37v29M19 17l27 15v27M30 12l27 15v20" stroke="var(--blue)"/>
+            <path d="M8 50l14-7 12 23M8 22l14 21V 30M34 37l12 20 11-30" stroke="var(--rule)" stroke-dasharray="2 4"/>
+          </svg>
+          <h4>Ink-Aware Progressive Selection</h4>
+          <p>Split arbitrary meshes into outline, structure and detail while preserving closed regions around ink. Extend <em>Region-Aware</em> (CGF 2024).</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 74 72" aria-hidden="true" class="line">
+            <circle cx="36" cy="38" r="28"/>
+            <ellipse cx="36" cy="38" rx="14" ry="28" stroke="var(--blue)" stroke-dasharray="4 3"/>
+            <path d="M36 10q38 26 0 56" stroke="var(--blue)" stroke-width="3"/>
+            <path class="fault" d="M15 28C-22 49 85 53 67 33l-7-5m1 8-1-8 8-1"/>
+          </svg>
+          <h4>Smooth-Surface Stroke Stability <small>(Stage 2)</small></h4>
+          <p>Track accepted strokes across sliding silhouettes as curved meshes rotate or deform.</p>
+        </article>
+      </aside>
+    </div>
+  </section>
+
+  <section id="slide-7" inert aria-labelledby="plan">
+    <h2 tabindex="-1" id="plan">Two-Paper Plan</h2>
+    <div class="roadmap enter">
+      <div class="schedule">
+        <h3>Paper 1 — ACM UIST 2027</h3>
+        <p>Deadline: Apr 7, 2027 · 14 Weeks</p>
+        <div class="timeline" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M0 12H21M7 2L21 12 7 22" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <ol>
+          <li><b>W1–2</b>Scope Lock</li>
+          <li><b>W3–8</b>Full Two-Speed Modular System <small>Depth Slicing + Reusable Agent Assets</small></li>
+          <li><b>W9–11</b>Pilot (N=4) &amp; Controlled Study (N=12–16)</li>
+          <li><b>W12–14</b>Analysis &amp; Submission</li>
+        </ol>
+      </div>
+      <div class="future">
+        <h3>Paper 2 — SIGGRAPH / TOG</h3>
+        <p>Post-Apr 2027</p>
+        <div class="timeline" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M0 12H21M7 2L21 12 7 22" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <p>General Non-Rigid 3D→2D Ink Fusion &amp; Automatic Progressive Line Selection</p>
+      </div>
+    </div>
+    <div class="risks enter">
+      <h3>Open Risks</h3>
+      <p>Depth-slice clarity on dense layouts</p>
+      <p>Fair 60–90 min baseline parity (2D+Blender vs. gacha AI)</p>
+      <p>Untested macOS Safari &amp; stylus environments</p>
+    </div>
+    <div class="actions banner">
+      <a href="../" class="cta">Try Live Demo →</a>
+      <a href="../" class="url">fall-f.com/sketch-scene-loop/</a>
+    </div>
+  </section>
+</main>
+<div id="slide-status" role="status" aria-live="polite" aria-atomic="true"></div>
+<nav aria-label="Slides">
+  <button aria-label="Previous slide" id="prev">←</button>
+  <div id="dots"></div>
+  <button aria-label="Next slide" id="next">→</button>
+  <a id="demo" href="../" hidden>Live Demo ↗</a>
+</nav>
+<div id="progress" aria-hidden="true"></div>
+</body>
+</html>
