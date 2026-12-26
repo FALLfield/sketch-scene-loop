@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>场景草图</title>
   <link rel="icon" href="./icon.svg">
-  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./studio.css?v=20261226">
 </head>
 <body>
   <header>
@@ -29,7 +29,6 @@
       <button id="import" aria-label="导入草图" data-icon="import"></button>
       <input type="file" id="file" accept=".json" hidden>
       <button id="example" data-icon="scene">示例</button>
-      <a id="slides-link" href="./slides/" data-icon="slides" aria-label="演示" title="演示">演示</a>
       <i></i>
       <button id="undo" aria-label="撤销" data-icon="undo" disabled></button>
       <button id="redo" aria-label="重做" data-icon="redo" disabled></button>
@@ -40,6 +39,10 @@
           <a href="#" download="sketch.json">JSON</a>
         </div>
       </div>
+      <a id="slides-link" href="./slides/" aria-label="演示" title="演示">
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20M4 4v12h16V4M12 16v2l-5 3M12 18l5 3"/></svg>
+        演示
+      </a>
     </section>
   </header>
   <div id="notice" role="status" hidden>
@@ -67,6 +70,6 @@
       <button id="sync" data-icon="sync" aria-label="同步相机" aria-pressed="false"></button>
     </section>
   </main>
-  <script type="module" src="./studio.js"></script>
+  <script type="module" src="./studio.js?v=20261226"></script>
 </body>
 </html>

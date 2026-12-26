@@ -8,7 +8,6 @@ const icons={
   import:'M3 18V5h6l2 3h9v3M3 19l3-8h16l-3 8H3Z',
   export:'M4 15v5h16v-5M12 15V3M7 8l5-5 5 5',
   scene:'M2 19l7-12 5 8 3-5 5 9H2ZM15 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-  slides:'M2 4h20M4 4v12h16V4M12 16v2l-5 3M12 18l5 3',
   undo:'M8 6l-5 5 5 5M3 11h11q6 0 6 6v1',
   redo:'M16 6l5 5-5 5M21 11H10q-6 0-6 6v1',
   cliff:'M2 18l4-8L5 7l7-4 9 3-3 5-1 5-6 5-9-3ZM5 7l7 3 9-4M12 10l-1 11M6 10l1 3-2 6',

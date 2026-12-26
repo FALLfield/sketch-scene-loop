@@ -13,22 +13,28 @@
 body {margin:0;background:var(--paper);color:var(--ink);font:500 14px/1.2 "PingFang SC","Noto Sans CJK SC",sans-serif;user-select:none;-webkit-user-select:none}
 header,main {display:grid;grid-template-columns:var(--split) minmax(0,1fr)}
 header {height:var(--header);border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:1}
-header section,.writeback,nav,button,a[data-icon] {display:flex;align-items:center}
+header section,.writeback,nav,button {display:flex;align-items:center}
 .paper-bar,.actions {padding:0 30px;justify-content:space-between}
 .actions {container-type:inline-size;border-left:1px solid var(--line)}
 button,a {font:inherit;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-button,a[data-icon] {border:0;border-radius:9px;justify-content:center;gap:8px;height:38px;min-width:38px;padding:0 10px;background:none;cursor:pointer;white-space:nowrap;transition:background .13s,color .13s,box-shadow .13s}
+button,#slides-link {border:0;border-radius:9px;justify-content:center;gap:8px;height:38px;min-width:38px;padding:0 10px;background:none;cursor:pointer;white-space:nowrap;transition:background .13s,color .13s,box-shadow .13s}
 button:disabled {opacity:.28;cursor:default}
-button:hover:not(:disabled),a[data-icon]:hover,#formats a:hover {background:#3323100d}
-button:active:not(:disabled),a[data-icon]:active {transform:translateY(1px)}
+button:hover:not(:disabled),#formats a:hover {background:#3323100d}
+button:active:not(:disabled),#slides-link:active {transform:translateY(1px)}
 button:focus-visible,input:focus-visible,a:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
 svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 i {height:22px;width:1px;display:block;background:var(--line);margin:0 6px}
 .segmented {background:#efede6;padding:4px;border-radius:11px;gap:2px}
 .segmented button {min-width:64px;height:32px;border-radius:8px;color:#686760}
-.views button[aria-pressed=true],#export {background:#272b2e;color:var(--panel);box-shadow:0 1px 3px #20130024}
+.views button[aria-pressed=true],#export,#slides-link {background:#272b2e;color:var(--panel);box-shadow:0 1px 3px #20130024}
 #export {padding:0 18px;height:39px}
 #export:hover {background:#393f44}
+#slides-link {
+  display:inline-flex;align-items:center;flex-shrink:0;gap:6px;padding:0 15px;margin-left:8px;
+  height:39px;background:var(--blue)
+}
+#slides-link svg {width:17px;height:17px}
+#slides-link:hover {background:#2b518c}
 .modes button {min-width:57px}
 .modes button[aria-pressed=true] {background:#fffefa;color:var(--blue);box-shadow:0 1px 4px #20130020}
 .writeback {gap:22px}
@@ -72,7 +78,7 @@ canvas {display:block;width:100%;height:100%;touch-action:none}
   .paper-bar,.actions {padding:0 13px}
   .writeback {gap:10px}
   #level {width:74px}
-  button,a[data-icon],.brushes button {padding:0 7px;gap:5px}
+  button,.brushes button {padding:0 7px;gap:5px}
   .segmented button {min-width:48px}
 }
 @media(max-width:890px){
@@ -98,16 +104,23 @@ canvas {display:block;width:100%;height:100%;touch-action:none}
   #sync {width:38px;height:38px;bottom:9px}
   .actions,.paper-bar {padding-inline:clamp(5px,2vw,13px)}
 }
+@container (max-width:480px){
+  #slides-link {padding:0 10px;margin-left:6px}
+}
 @container (max-width:435px){
-  .actions button,.actions a[data-icon] {min-width:34px;padding:0 6px;gap:5px}
+  #slides-link {padding:0 8px;margin-left:4px;gap:4px}
+  .actions button {min-width:34px;padding:0 6px;gap:5px}
   .actions i {margin:0 3px}
   .export-wrap {margin-left:3px}
   #export {padding:0 10px}
 }
 @container (max-width:355px){
-  #example,#slides-link {font-size:13px;padding:0 4px}
-  #example svg,#slides-link svg {display:none}
-  #export {padding:0 7px}
+  .actions button {min-width:32px;padding:0 4px}
+  .actions i {margin:0 1px}
+  #example,#slides-link {font-size:13px}
+  #example svg {display:none}
+  #slides-link {padding:0 5px;margin-left:3px;gap:3px}
+  #export {padding:0 4px}
 }
 @media(max-width:360px){
   .brushes {padding:5px;gap:1px}
@@ -137,7 +150,6 @@ canvas {display:block;width:100%;height:100%;touch-action:none}
   .segmented {padding:2px}
   .segmented button {min-width:44px}
   #level {width:72px}
-  #export {height:36px}
   .brushes {gap:1px}
   .brushes button[data-icon] {min-width:32px;padding:0 5px}
   .brushes i {margin:0 3px}
