@@ -22,11 +22,12 @@ function show(index) {
   if (index === current) return;
   const first = index === 0;
   const last = index === slides.length - 1;
+  const hasCTA = Boolean(slides[index].querySelector(".cta"));
   const focused = document.activeElement;
   const moveFocus = slides[current]?.contains(focused)
     || (first && focused === prev)
     || (last && focused === next)
-    || ((first || last) && focused === demo);
+    || (hasCTA && focused === demo);
   document.documentElement.style.setProperty("--direction", index > current ? 1 : -1);
   slides.forEach((slide, i) => {
     slide.classList.toggle("leaving", i === current);
@@ -41,7 +42,7 @@ function show(index) {
   dots[index].setAttribute("aria-current", "step");
   prev.disabled = first;
   next.disabled = last;
-  demo.hidden = first || last;
+  demo.hidden = hasCTA;
   progress.style.width = `${100 * (index + 1) / slides.length}%`;
 }
 
@@ -49,13 +50,28 @@ function syncHash() {
   show(Math.max(0, slides.findIndex(slide => "#" + slide.id === location.hash)));
 }
 window.addEventListener("hashchange", syncHash);
+// The demo links back to the unfragmented deck. Keep the round trip tab-local
+// and mount-specific, and let explicit links and browser history take precedence.
+const returnKey = "return:" + location.pathname;
+try {
+  const hash = sessionStorage.getItem(returnKey);
+  sessionStorage.removeItem(returnKey);
+  if (!location.hash && hash && document.referrer === demo.href
+      && slides.some(slide => "#" + slide.id === hash)) {
+    history.replaceState(null, "", hash);
+  }
+} catch { /* Hash navigation still works when storage is disabled. */ }
+document.querySelectorAll('a[href="../"]').forEach(link => {
+  link.addEventListener("click", () => {
+    try { sessionStorage.setItem(returnKey, location.hash); } catch {}
+  });
+});
 syncHash();
 prev.addEventListener("click", () => show(current - 1));
 next.addEventListener("click", () => show(current + 1));
 
 function ignoreNavigationKey(event) {
-  return event.defaultPrevented || event.metaKey || event.altKey || event.ctrlKey
-    || (event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight"));
+  return event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
 document.addEventListener("keydown", event => {
@@ -76,6 +92,7 @@ let start;
 document.addEventListener("touchstart", event => {
   start = event.touches.length === 1 ? event.touches[0] : null;
 }, { passive: true });
+document.addEventListener("touchcancel", () => { start = null; });
 document.addEventListener("touchend", event => {
   if (!start) return;
   const end = event.changedTouches[0];
@@ -89,55 +106,39 @@ document.addEventListener("touchend", event => {
 const loop = document.querySelector(".loop");
 const compact = matchMedia("screen and (max-width: 900px), screen and (max-height: 540px), screen and (max-aspect-ratio: 6/5)");
 function fitLoop() {
-  loop.setAttribute("viewBox", compact.matches ? "0 0 430 1120" : "0 0 1320 390");
+  loop.setAttribute("viewBox", compact.matches ? "0 0 480 1150" : "0 0 1320 360");
 }
 compact.addEventListener("change", fitLoop);
-window.addEventListener("beforeprint", () => loop.setAttribute("viewBox", "0 0 1320 390"));
+window.addEventListener("beforeprint", () => loop.setAttribute("viewBox", "0 0 1320 360"));
 window.addEventListener("afterprint", fitLoop);
 fitLoop();
 
-const steps = [...document.querySelectorAll(".steps button")];
-const detail = document.querySelector(".detail");
-const overview = detail.textContent;
-let selected;
-function highlight(step) {
-  const flow = step ? step.dataset.flow.split(" ") : [];
-  if (step) loop.dataset.step = steps.indexOf(step) + 1;
-  else delete loop.dataset.step;
-  loop.querySelectorAll(".node, #agent, #geometry, [data-signal]").forEach(part => {
-    part.classList.toggle("lit", flow.includes(part.dataset.signal || part.id));
+function bindChoices(selector, choose) {
+  const buttons = [...document.querySelectorAll(selector)];
+  buttons.forEach((button, i) => {
+    button.addEventListener("click", () => choose(button, buttons));
+    button.addEventListener("keydown", event => {
+      if (ignoreNavigationKey(event)) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const offset = event.key === "ArrowLeft" ? -1 : 1;
+      const target = buttons[(i + offset + buttons.length) % buttons.length];
+      choose(target, buttons);
+      target.focus();
+    });
   });
-  detail.textContent = step ? step.dataset.detail : overview;
 }
-steps.forEach(step => {
-  step.setAttribute("aria-pressed", "false");
-  step.addEventListener("pointerenter", () => highlight(step));
-  step.addEventListener("pointerleave", () => highlight(selected));
-  step.addEventListener("click", () => {
-    selected = step;
-    steps.forEach(item => item.setAttribute("aria-pressed", item === step));
-    highlight(selected);
-  });
+
+bindChoices(".steps button", (active, steps) => {
+  loop.dataset.mode = active.dataset.mode;
+  steps.forEach(step => step.setAttribute("aria-pressed", step === active));
 });
 
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function compare(active) {
+bindChoices('[role="tab"]', (active, tabs) => {
   tabs.forEach(tab => {
     const panel = document.getElementById(tab.getAttribute("aria-controls"));
     panel.setAttribute("aria-hidden", tab !== active);
     tab.setAttribute("aria-selected", tab === active);
     tab.tabIndex = tab === active ? 0 : -1;
-  });
-}
-tabs.forEach((tab, i) => {
-  tab.addEventListener("click", () => compare(tab));
-  tab.addEventListener("keydown", event => {
-    if (ignoreNavigationKey(event)) return;
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    const offset = event.key === "ArrowLeft" ? -1 : 1;
-    const target = tabs[(i + offset + tabs.length) % tabs.length];
-    compare(target);
-    target.focus();
   });
 });
