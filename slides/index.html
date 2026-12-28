@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SketchSceneLoop — Haoxuan Xie</title>
   <link rel="icon" href="./assets/panel_a_rough_l1.png">
-  <link rel="stylesheet" href="./slides.css?v=20261227">
-  <script defer src="./slides.js?v=20261227"></script>
+  <link rel="stylesheet" href="./slides.css?v=20261228">
+  <script defer src="./slides.js?v=20261228"></script>
 </head>
 <body>
 <main aria-label="SketchSceneLoop" aria-roledescription="slide deck">
   <section id="slide-1" class="active cover" aria-labelledby="title">
     <div>
       <h1 tabindex="-1" id="title">SketchSceneLoop</h1>
-      <p class="subtitle">An HCI-led research agenda (UIST) with <span>long-term</span> CG directions for <span>sketch-centered</span> iterative 3D game scenes and static environment assets</p>
+      <p class="subtitle">A progressive 2D–3D–2D co-creation agent embedding graphics algorithms to help creators build and refine 3D game scenes on an evolving sketch.</p>
       <p class="author">Haoxuan Xie</p>
       <div class="actions">
         <a href="../" class="cta">Try Live Demo →</a>
@@ -24,89 +24,58 @@
   </section>
 
   <section id="slide-2" class="prior" inert aria-labelledby="gap">
-    <h2 tabindex="-1" id="gap">Research Gap &amp; Prior Work</h2>
+    <h2 tabindex="-1" id="gap">Motivation, Research Gap &amp; Key Prior Work</h2>
     <div class="framing">
-      <p>How can creators steer complex game scenes from 2D sketches to near-production editable 3D without AI deciding too soon?</p>
-      <p>Multi-view sketching, 2D↔3D loops and progressive generation have precedents. When do selective, editable 3D→2D strokes help or hinder?</p>
+      <div class="motivation">
+        <h3>Motivation</h3>
+        <p>Rather than having AI simply finish a work for people, we want AI to help people experience the act of creation.</p>
+      </div>
+      <div class="gap">
+        <h3>Research Gap</h3>
+        <p>While existing AI-assisted 3D creation studies explore progressive generation and local editing, complex 3D scene design still lacks interactive mechanisms that let creators start from an initial idea, continually bring in their own experience and design intent, maintain creative agency, and progressively reach near-production, editable 3D scenes.</p>
+      </div>
     </div>
     <table aria-labelledby="gap">
-      <colgroup><col><col><col><col></colgroup>
+      <colgroup><col><col><col></colgroup>
       <thead>
         <tr>
-          <th scope="col">Prior Work</th>
-          <th scope="col">Workspace</th>
-          <th scope="col">Iterative / Feedback Mechanism</th>
-          <th scope="col">Unaddressed by Prior Work</th>
+          <th scope="col">Key Prior Work</th>
+          <th scope="col">Core Capability</th>
+          <th scope="col">Gap Relative to Our Focus</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">Treellis <small>UIST 2026</small></th>
-          <td>Text + CSG tree (AML)</td>
-          <td>Global/subtree LLM + deterministic parameter edits</td>
-          <td>A continuously editable hand sketch</td>
+          <th scope="row">Treellis <small>(UIST 2026)</small></th>
+          <td>Text &amp; part-tree progressive 3D editing</td>
+          <td>Edits text and assembly nodes rather than an evolving 2D sketch.</td>
         </tr>
         <tr>
-          <th scope="row">Proxy3D <small>UIST 2026</small></th>
-          <td>Captured views + 3D proxies</td>
-          <td>Pose-tracked edits → spatial proxies → mesh</td>
-          <td>Selective stroke return to the original sketch</td>
+          <th scope="row">Proxy3D <small>(UIST 2026)</small></th>
+          <td>Multi-view image edits &amp; 3D spatial proxies</td>
+          <td>Refines formed intent rather than supporting open sketch ideation.</td>
         </tr>
         <tr>
-          <th scope="row">GroundUp <small>ECCV 2024</small></th>
-          <td>Top + perspective + 3D</td>
-          <td>Multi-view strokes. Users requested 3D→2D cues</td>
-          <td>Open ideation with unobtrusive 3D→2D cues</td>
+          <th scope="row">GroundUp <small>(ECCV 2024)</small></th>
+          <td>Multi-view 2D sketching for 3D city massing</td>
+          <td>Users requested 3D-to-2D visual cues not yet built as a sketch loop.</td>
         </tr>
         <tr>
-          <th scope="row">GA-Sketching <small>PG 2023</small></th>
-          <td>Multi-view object sketches</td>
-          <td>Iterative cross-view sketches ↔ 3D surface edits</td>
-          <td>Creative agency across multiple assets</td>
+          <th scope="row">GA-Sketching <small>(PG 2023)</small> &amp;<br> SENS <small>(CGF 2024)</small></th>
+          <td>Iterative sketch–3D local edits with contour feedback</td>
+          <td>Targets single objects rather than multi-asset game scenes.</td>
         </tr>
         <tr>
-          <th scope="row">SENS <small>CGF 2024</small></th>
-          <td>Object sketch + 3D lasso</td>
-          <td>Return depth-map contours for edits and part swaps</td>
-          <td>Isolating the effect of raster contours on agency</td>
-        </tr>
-        <tr>
-          <th scope="row">MeshPad <small>ICCV 2025</small></th>
-          <td>2D sketch ↔ mesh</td>
-          <td>Draw or erase → local mesh update → new sketch</td>
-          <td>Layout decisions beyond a single object</td>
-        </tr>
-        <tr>
-          <th scope="row">SMARTCANVAS <small>EG 2016</small></th>
-          <td>Sketch + 3D planes</td>
-          <td>Rough multi-view sketches invite reinterpretation</td>
-          <td>Evolving generated assets beyond planes</td>
-        </tr>
-        <tr>
-          <th scope="row">DoodleAssist <small>TVCG 2025</small></th>
-          <td>2D line art</td>
-          <td>Local line regeneration preserves chosen regions</td>
-          <td>Editable 3D scene state</td>
-        </tr>
-        <tr>
-          <th scope="row">Neural Canvas <small>CHI 2024</small></th>
-          <td>3D multi-plane canvas</td>
-          <td>Projected images support iterative ideation</td>
-          <td>Sketch feedback from editable meshes</td>
-        </tr>
-        <tr>
-          <th scope="row">Less Redraw, More Explore <small>CHI 2026</small></th>
-          <td>2D sketch-to-image</td>
-          <td>BackSketch returns four editable levels of detail</td>
-          <td>3D geometry and spatial layout</td>
+          <th scope="row">DoodleAssist <small>(TVCG 2025)</small> &amp;<br> BackSketch <small>(CHI 2026)</small></th>
+          <td>Progressive 2D sketch / line-art feedback loops</td>
+          <td>Pure 2D generation with no persistent editable 3D scene state.</td>
         </tr>
       </tbody>
     </table>
-    <p class="focus"><strong>Our Focus</strong> Test how optional, progressive 3D→2D strokes on a living sketch shape the creator’s next spatial decision.</p>
   </section>
 
   <section id="slide-3" class="system" inert aria-labelledby="architecture">
-    <h2 tabindex="-1" id="architecture">System Vision &amp; <span>Two-Speed</span> Architecture</h2>
+    <h2 tabindex="-1" id="architecture">System Overview &amp; Two-Speed Agent Architecture</h2>
     <ol class="sequence">
       <li>
         <svg viewBox="0 0 72 48" aria-hidden="true">
@@ -117,10 +86,12 @@
       </li>
       <li>
         <svg viewBox="0 0 72 48" aria-hidden="true">
-          <path class="fine" d="M6 39h60M10 4v40M41 5V43M6 20h59"/>
-          <path d="M15 14q0-9 16-6l5 5-4 3-17-2m1 20q-1-11 7-10t6 11m17-23 12 2 3-6m-14 26q1-11 7-11t6 11l-4 3"/>
+          <path d="M9 34Q5 16 14 11T42 7q21 0 21 13t-5 16q-7 6-20 5T9 34Z"/>
+          <path class="pen" d="M18 14l9 1-1 8-9-1zM46 15l8-1 1 8-9 1zM27 18q8 1 19 0"/>
+          <path class="guide" d="M30 46q-3-13 6-21m6 21q-4-11 3-19"/>
+          <circle cx="19" cy="32" r="3"/><circle cx="53" cy="32" r="3"/>
         </svg>
-        Freehand <span>Top / Side / Persp</span>
+        Top-Down Sketch
       </li>
       <li>
         <svg viewBox="0 0 72 48" aria-hidden="true">
@@ -132,7 +103,7 @@
             <path d="M17 15l5 3m21 0 8-2"/>
           </g>
         </svg>
-        Coarse Modular 3D
+        Initial 3D Scene
       </li>
       <li>
         <svg viewBox="0 0 72 48" aria-hidden="true">
@@ -140,7 +111,7 @@
           <path class="guide" d="M12 40V23a23 21 0 0 1 46 0v16M26 38V23a9 9 0 0 1 18 0v16M10 23h17m15 0h18M35 3v11"/>
           <path class="handle" d="M10 21h4v4h-4zM33 1h4v4h-4zM56 21h4v4h-4z"/>
         </svg>
-        Optional <span>Non-Destructive</span> 3D→2D Strokes
+        Editable Sketch Feedback <span>Top / Side / Perspective</span>
       </li>
       <li>
         <svg viewBox="0 0 72 48" aria-hidden="true">
@@ -148,7 +119,7 @@
           <path class="warm" d="M42 33V21h12v12zM39 16h18v5H39zM38 11a14 14 0 0 1 24 1M38 4v7h7"/>
           <path class="fine" d="M42 16V6h12v10"/>
         </svg>
-        Local Edits &amp; Undo
+        Local Edits &amp; Revision
       </li>
       <li>
         <svg viewBox="0 0 72 48" aria-hidden="true">
@@ -184,15 +155,15 @@
       </g>
       <g class="signals narrow">
         <g class="fast">
-          <path d="M106 340V436"/><path d="M25 469H3V946H71"/>
-          <path d="M374 436V340"/><path d="M71 885H13V530H25"/>
+          <path d="M106 380V436"/><path d="M25 469H3V946H71"/>
+          <path d="M374 436V380"/><path d="M71 885H13V530H25"/>
         </g>
         <g class="slow"><path d="M408 226H472V648H455"/><path d="M307 738V808"/></g>
       </g>
       <g id="canvas">
         <rect class="frame" width="338" height="336" rx="5"/>
-        <text class="node-title" x="169" y="40">Living 2D Multi-View Canvas</text>
-        <text class="sub" x="169" y="70">Top / Side / Persp</text>
+        <text class="node-title" x="169" y="40">Evolving 2D Sketch</text>
+        <text class="sub" x="169" y="70">Top / Side / Perspective</text>
         <g class="drawing" transform="translate(24 82)">
           <path class="fine" d="M18 8v147M72 4v156M6 20h91M8 66h88M9 98h87M8 146h88M96 1v166"/>
           <path d="M20 38q4-16 24-13t19 5q20 12 5 22t-42-1q-11-3-6-13m12-1 23 2M28 139l1-21q3-26 20-18 9 2 10 20v17m-36 2q30-5 47 0"/>
@@ -203,30 +174,30 @@
           <path class="handle" d="M142 57h7v7h-7zM185 10h7v7h-7zM239 52h7v7h-7z"/>
           <path fill="var(--surface)" d="M249 87l25-33 6 5-25 33-10 5zM249 87l6 5m14-31 6 5"/>
         </g>
-        <text x="169" y="279">Draw, accept, reject or erase.</text>
-        <text x="169" y="306">Keep the original ink intact.</text>
+        <text x="169" y="269">Continue drawing on your sketch;</text>
+        <text x="169" y="294">keep, edit, or discard</text>
+        <text x="169" y="319">returned lines.</text>
       </g>
       <g id="engine">
-        <text x="215" y="24" class="node-title">Two-Speed Engine</text>
+        <text x="215" y="24" class="node-title">Co-Creation Agent · Two-Speed Engine</text>
         <g class="fast">
           <rect width="430" height="141" y="42" rx="5"/>
-          <text class="node-title" x="215" y="76">Fast Path</text>
-          <text class="sub" x="215" y="104">Deterministic · ms-scale target</text>
-          <text x="215" y="139">Local geometry edits and transforms</text>
-          <text x="215" y="164">return editable guides as you draw.</text>
+          <text class="node-title" x="215" y="84">Fast Path · Embedded Graphics Algorithms</text>
+          <text x="215" y="121">Deterministic local edits and instant</text>
+          <text x="215" y="148">3D-to-2D editable sketch feedback.</text>
         </g>
         <g class="slow">
           <rect width="430" height="141" y="202" rx="5"/>
-          <text class="node-title" x="215" y="236">Slow Path</text>
-          <text class="sub" x="215" y="264">AI / Agent · on demand, asynchronous</text>
-          <text x="215" y="299">Generate or refine assets and materials</text>
-          <text x="215" y="324">in the background. Discard stale results.</text>
+          <text class="node-title" x="215" y="235">Slow Path · Agent-Driven AI Synthesis</text>
+          <text x="215" y="267">On-demand asset generation and material</text>
+          <text x="215" y="293">refinement in the background; newer</text>
+          <text x="215" y="319">user edits take precedence.</text>
         </g>
       </g>
       <g id="scene">
         <rect class="frame" width="338" height="336" rx="5"/>
-        <text class="node-title" x="169" y="40">Modular 3D Scene State</text>
-        <text class="sub" x="169" y="70">Reusable assets · persistent object IDs</text>
+        <text class="node-title" x="169" y="40">Editable 3D Scene</text>
+        <text class="sub" x="169" y="70">Reusable assets · persistent state</text>
         <g class="drawing" transform="translate(22 74)">
           <path class="fine" d="M4 111l153 64m-115-76 154 64m-62-83 150 63M4 144l228-62M58 166l227-61M112 177l181-51"/>
           <path fill="var(--rule)" d="M24 117l158-42 89 38v15l-156 44-91-40z"/>
@@ -247,8 +218,9 @@
           <path class="guide" d="M187 62l28-8 23 9v63l-29 8-22-8zM187 62l22 8 29-7m-29 7v64"/>
           <use href="#column" x="198" y="117" class="selected"/>
         </g>
-        <text x="169" y="279">Version each local change.</text>
-        <text x="169" y="306">Preserve independent edits.</text>
+        <text x="169" y="269">Update edited objects locally</text>
+        <text x="169" y="294">while keeping untouched</text>
+        <text x="169" y="319">regions intact.</text>
       </g>
     </svg>
     <div class="steps" role="group" aria-label="Highlight a path">
@@ -259,49 +231,49 @@
   </section>
 
   <section id="slide-4" class="research" inert aria-labelledby="questions">
-    <h2 tabindex="-1" id="questions">HCI Questions, Objectives &amp; Hypotheses</h2>
+    <h2 tabindex="-1" id="questions">HCI Research Questions, Objectives &amp; Hypotheses</h2>
     <table aria-labelledby="questions">
       <colgroup><col><col><col></colgroup>
       <thead><tr>
         <th scope="col">Research Question</th>
         <th scope="col">Objective</th>
-        <th scope="col">Testable Hypothesis / Scope</th>
+        <th scope="col">Hypotheses / Design Scope</th>
       </tr></thead>
       <tbody>
         <tr>
           <th scope="row">
-            <strong>RQ1 · Mechanism</strong>
-            How can a sketch grow into a 3D scene while creators keep AI from making design decisions too early?
+            <strong>RQ1 · Interaction Mechanism</strong>
+            How can we design a sketch-centered progressive interaction mechanism that lets creators develop complete 3D scenes from initial ideas while keeping control of design intent and preventing AI from making premature design decisions?
           </th>
-          <td><strong>O1</strong> Build a living 2D sketch with modular 3D feedback, local revision and undo. Target near-production editable assets.</td>
-          <td><strong>Design scope</strong> Keep user ink intact in the first study. Progressive views and stroke feedback are candidate mechanisms. This design question needs no statistical hypothesis.</td>
+          <td><strong>O1 · Progressive Co-Creation Agent</strong> Design and build a progressive 2D–3D–2D co-creation agent with an evolving 2D sketch as the primary workspace, helping creators build editable 3D game scenes while retaining control over design decisions.</td>
+          <td><strong>Design Scope</strong> Design-oriented RQ (no separate statistical hypothesis). The first study fixes non-destructive feedback so user strokes stay intact.</td>
         </tr>
         <tr>
           <th scope="row">
             <strong>RQ2 · Comparative Value</strong>
-            In complex scenes, when does sketching help or hinder compared with iterative prompting and direct 3D editing?
+            Compared with iterative prompt generation and direct 3D editing, what are the strengths and limitations of sketch-driven progressive creation in complex 3D scene design?
           </th>
-          <td><strong>O2</strong> Compare ideation, spatial layout, fine edits and workflow continuity in tasks spanning multiple objects.</td>
+          <td><strong>O2 · Comparative Evaluation</strong> Compare our sketch-driven loop with iterative prompt generation and direct 3D editing on multi-object scene tasks, evaluating ideation, spatial layout, local refinement, and workflow continuity.</td>
           <td>
-            <p><strong>H1 · Ideation</strong> With editable sketches and 3D feedback, more distinct ideas may shape later decisions than with prompting.</p>
-            <p><strong>H2 · Task Boundary</strong> 2D feedback may help with layout and object relationships. Direct 3D editing may help with local shape and depth.</p>
+            <p><strong>H1 · Ideation</strong> Compared with iterative prompting, the sketch–3D loop will help creators explore more distinct scene ideas and develop them into later decisions.</p>
+            <p><strong>H2 · Task Type</strong> Sketch feedback will better support global layout and multi-object relationships, whereas direct 3D editing will better support local shape and depth adjustment.</p>
           </td>
         </tr>
         <tr>
           <th scope="row">
             <strong>RQ3 · Creative Agency</strong>
-            How does the loop affect design choices, creative ownership and the ability to draw on personal experience?
+            How does this interaction mechanism affect creators' design decisions, creative ownership, and ability to incorporate personal experience into the final work?
           </th>
-          <td><strong>O3</strong> Track who proposes, selects, keeps and revises ideas. Pair this with reported ownership to guide human–AI design.</td>
-          <td><strong>H3 · Agency</strong> Compared with prompting, freehand drawing and choice may increase perceived leadership, ownership and self-authored decisions. Measure each separately from edit counts.</td>
+          <td><strong>O3 · Agency &amp; Principles</strong> Study how different workflows shape proposing, selecting, keeping, and revising design decisions and creative ownership, distilling design principles for human–AI co-creation.</td>
+          <td><strong>H3 · Creative Agency</strong> Compared with prompt-driven workflows, keeping freehand sketching and user choice will increase perceived leadership and creative ownership (measured via both behavior and self-report).</td>
         </tr>
       </tbody>
     </table>
-    <p class="boundary">All hypotheses are untested. Match the scene, backend and resource budget. Allow for null or opposite effects.</p>
+    <p class="boundary">All hypotheses are planned and falsifiable under matched scene conditions and generation budgets; null or opposite results are accepted.</p>
   </section>
 
   <section id="slide-5" class="graphics" inert aria-labelledby="graphics">
-    <h2 tabindex="-1" id="graphics">Potential Computer Graphics Questions</h2>
+    <h2 tabindex="-1" id="graphics">Potential Computer Graphics Research Questions</h2>
     <div class="tiers">
       <div>
         <h3>SIGGRAPH / TOG Candidates</h3>
@@ -314,7 +286,7 @@
           </svg>
           <div>
             <h4><b>CG-RQ2 · Priority</b> 3D Scene → Structured Editable Sketch</h4>
-            <p>Can vector strokes link edits to 3D objects both ways while preserving semantics and geometry across views?</p>
+            <p>How can we extract geometric and semantic structure from a multi-asset 3D scene into layered, editable vector strokes linked to 3D parts while preserving the creator's own strokes?</p>
           </div>
         </article>
         <article>
@@ -325,7 +297,7 @@
           </svg>
           <div>
             <h4><b>CG-RQ1</b> Incomplete Sketch → Editable 3D Scene</h4>
-            <p>Can sparse, ambiguous strokes across views build a modular scene incrementally while leaving open choices unresolved?</p>
+            <p>How can sparse, ambiguous, incrementally added sketches build and update an explicit 3D scene without forcing undecided shapes or spatial relations?</p>
           </div>
         </article>
         <article>
@@ -335,8 +307,8 @@
             <path class="blue" d="M2 29q10 1 13-4t9-3 10-5M5 33q10 1 13-4t9-3 7-3"/>
           </svg>
           <div>
-            <h4><b>CG-RQ3</b> Multi-Turn Local Consistency</h4>
-            <p>Can an incremental solver update dependent geometry locally, restoring a tree while keeping a later road edit?</p>
+            <h4><b>CG-RQ3</b> Multi-Turn Local Updates &amp; Consistency</h4>
+            <p>How can local edits update only dependent scene objects and support selective undo without losing later independent edits elsewhere?</p>
           </div>
         </article>
       </div>
@@ -350,7 +322,7 @@
           </svg>
           <div>
             <h4><b>CG-RQ4</b> Coarse → Near-Production Refinement</h4>
-            <p>Can we refine meshes, topology and UV/PBR materials for engines while keeping layout, scale and style intact?</p>
+            <p>How can geometry, UV, and PBR material refinement upgrade assets without causing layout drift, scale distortion, or style inconsistency?</p>
           </div>
         </article>
         <article>
@@ -361,12 +333,12 @@
           </svg>
           <div>
             <h4><b>CG-RQ5</b> Interactive Speed vs. Async Refinement</h4>
-            <p>How can fast geometry edits coexist with slow refinement while protecting newer human decisions?</p>
+            <p>How can responsive geometric previews coordinate with slower high-quality generation so late results never overwrite newer user edits?</p>
           </div>
         </article>
       </div>
     </div>
-    <p class="boundary">Use failures observed in the prototype and study to decide where new algorithms are needed.</p>
+    <p class="boundary">We will ground any standalone graphics contributions in concrete failure cases observed in our prototype and user study.</p>
   </section>
 
   <section id="slide-6" inert aria-labelledby="probe">
@@ -374,18 +346,18 @@
     <div class="showcase">
       <div class="viewer">
         <div role="tablist" aria-label="Workflow captures">
-          <button role="tab" id="rough" aria-controls="rough-panel" aria-selected="false" tabindex="-1">Rough Sketch</button>
-          <button role="tab" id="feedback" aria-controls="feedback-panel" aria-selected="true">Selective Feedback</button>
-          <button role="tab" id="sync" aria-controls="sync-panel" aria-selected="false" tabindex="-1">Direct Local Sync</button>
+          <button role="tab" id="rough" aria-controls="rough-panel" aria-selected="false" tabindex="-1">Initial Sketch</button>
+          <button role="tab" id="feedback" aria-controls="feedback-panel" aria-selected="true">Sketch Feedback</button>
+          <button role="tab" id="sync" aria-controls="sync-panel" aria-selected="false" tabindex="-1">Local 3D Edit</button>
         </div>
         <div class="panels">
           <figure role="tabpanel" id="rough-panel" aria-labelledby="rough" aria-hidden="true">
             <img src="./assets/panel_a_rough_l1.png" width="660" height="650" alt="Ink outlines of a gateway, columns and two platforms">
-            <figcaption>Initial freehand strokes with light structural cues</figcaption>
+            <figcaption>Early top-down and perspective strokes with light structural cues</figcaption>
           </figure>
           <figure role="tabpanel" id="feedback-panel" aria-labelledby="feedback" aria-hidden="false">
             <img src="./assets/panel_b_prog_l3.png" width="660" height="650" alt="Dashed blue stones and steps underneath the original black lines">
-            <figcaption>Optional editable blue strokes returned from 3D while keeping user ink untouched</figcaption>
+            <figcaption>Editable blue guide strokes returned from 3D while keeping user strokes intact</figcaption>
           </figure>
           <figure role="tabpanel" id="sync-panel" aria-labelledby="sync" aria-hidden="true">
             <img src="./assets/panel_c_modify_sync.png" width="1205" height="650" alt="A selected front pillar highlighted in both views">
@@ -394,7 +366,6 @@
         </div>
       </div>
       <div class="purpose">
-        <h3>Built to experience the interaction loop</h3>
         <ul>
           <li>
             <svg viewBox="0 0 28 28" aria-hidden="true">
@@ -408,7 +379,7 @@
               <path d="M6 24V12a8 8 0 1 1 16 0v12"/>
               <path class="guide" d="M2 24V13a12 12 0 1 1 24 0v11M2 14h24M14 1v7"/>
             </svg>
-            Accept, reject or erase 3D→2D guide strokes while preserving your ink.
+            Accept, reject, or erase guide strokes from 3D while preserving your own strokes.
           </li>
           <li>
             <svg viewBox="0 0 28 28" aria-hidden="true">
@@ -418,7 +389,7 @@
             Edit one object and see the change in both 2D and 3D.
           </li>
         </ul>
-        <p class="scope"><strong>Concept probe only:</strong> limited to 4 basic primitives to test interaction intuition — not experimental evidence, not near-production assets, and not yet evaluated with creators.</p>
+        <p class="scope">The probe uses <strong>4 basic primitives</strong>. It provides no experimental evidence or near-production assets. We have not yet evaluated it with creators.</p>
         <div class="actions">
           <a href="../" class="cta">Try Live Demo →</a>
           <a href="../" class="url">fall-f.com/sketch-scene-loop/</a>
@@ -438,8 +409,8 @@
           <path class="blue" d="M34 33h13m-13 6h8"/>
         </svg>
         <h3>Formative Interviews</h3>
-        <p>Walk through recent 2D↔3D revisions with environment concept artists and indie level designers.</p>
-        <p>When does returning to a living sketch add more than a reference overlay?</p>
+        <p>Walk through recent real 2D↔3D revision sessions with environment concept artists and indie level designers.</p>
+        <p>Verify when returning to an evolving 2D sketch adds value over a reference overlay.</p>
       </li>
       <li>
         <svg class="stage" viewBox="0 0 60 60" aria-hidden="true">
@@ -447,16 +418,16 @@
           <path class="blue" d="M30 32v15M9 47V39h42v8"/>
           <path class="blue" d="M5 47h8v8H5zM26 47h8v8h-8zM47 47h8v8h-8z" fill="var(--tint)"/>
         </svg>
-        <h3>Fair Mechanism Study</h3>
-        <p>Use the same 3D backend, assets and preview for single-asset edits and multi-asset layouts.</p>
+        <h3>Controlled Comparison</h3>
+        <p>Compare the three workflows on single-asset and multi-asset tasks using the same 3D backend, assets, and generation budget.</p>
         <div class="conditions">
           <svg viewBox="0 0 480 112" aria-hidden="true">
             <path class="fine" d="M240 0v26m-160 0V12h320v14"/>
             <g transform="translate(22 31)">
-              <path d="M4 4h107v67H4z" fill="var(--surface)"/>
-              <path id="gate" d="M30 60V34a22 22 0 0 1 44 0v26H62V34a10 10 0 0 0-20 0v26z" fill="var(--rule)"/>
-              <path class="blue" d="M15 59q23-7 42-1t40-10M24 33q15-12 62-5t12 9"/>
-              <path d="M74 46l24-28 6 5-24 28-10 5zM74 46l6 5" fill="var(--surface)"/>
+              <path d="M2 5H73V42H33l-14 11V42H2z" fill="var(--surface)"/>
+              <path class="blue" d="M13 17h49M13 27h36"/>
+              <path d="M56 39l25-10 25 10v25L81 74 56 64z" fill="var(--tint)"/>
+              <path class="blue" d="M56 39l25 10 25-10M81 49v25"/>
             </g>
             <g transform="translate(188 31)">
               <path class="pen" d="M9 61q40-6 54 0t30-4M36 61q-5-42 15-42 21 0 18 42"/>
@@ -470,11 +441,11 @@
               <path class="blue" d="M85 42l21-5-5-3m5 3-3 6M85 42V13l-4 5m4-5 4 5"/>
             </g>
           </svg>
-          <div>A · 3D Preview / Paintover</div>
-          <div>B · Selective 3D→2D Sketch Feedback</div>
-          <div>C · Direct 3D Editing</div>
+          <div>A · Iterative<br> Prompting</div>
+          <div>B · SketchSceneLoop Agent</div>
+          <div>C · Direct 3D Editing / Paintover</div>
         </div>
-        <p class="gate">If editable 2D feedback adds no distinct value, narrow the question or change direction.</p>
+        <p class="gate">If sketch feedback adds no distinct value, we will narrow the question or revise the design.</p>
       </li>
       <li>
         <svg class="stage" viewBox="0 0 60 60" aria-hidden="true">
@@ -483,8 +454,8 @@
           <path class="warm" d="M48 46l8 8m-22-15 4-5 4 7 4-5"/>
         </svg>
         <h3>UIST 2027 Prototype &amp; Study</h3>
-        <p>Build the two-speed modular prototype. Evaluate decision traces and self-reported ownership separately.</p>
-        <p>Ground CG-RQ1–3 in technical failures observed during use.</p>
+        <p>Build the full two-speed co-creation agent and evaluate observable design decisions and creative ownership separately.</p>
+        <p>Ground CG-RQ1–3 in concrete failure cases.</p>
       </li>
     </ol>
     <div class="actions banner">

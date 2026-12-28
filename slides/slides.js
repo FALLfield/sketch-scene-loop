@@ -104,12 +104,13 @@ document.addEventListener("touchend", event => {
 });
 
 const loop = document.querySelector(".loop");
+const wideViewBox = loop.getAttribute("viewBox");
 const compact = matchMedia("screen and (max-width: 900px), screen and (max-height: 540px), screen and (max-aspect-ratio: 6/5)");
 function fitLoop() {
-  loop.setAttribute("viewBox", compact.matches ? "0 0 480 1150" : "0 0 1320 360");
+  loop.setAttribute("viewBox", compact.matches ? "0 0 480 1150" : wideViewBox);
 }
 compact.addEventListener("change", fitLoop);
-window.addEventListener("beforeprint", () => loop.setAttribute("viewBox", "0 0 1320 360"));
+window.addEventListener("beforeprint", () => loop.setAttribute("viewBox", wideViewBox));
 window.addEventListener("afterprint", fitLoop);
 fitLoop();
 
