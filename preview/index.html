@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SketchSceneLoop</title>
+  <link rel="icon" href="./icon.007bd398cbd6540a.svg">
+  <link rel="stylesheet" href="./studio.87c1f0f8d845a0a4.css">
+</head>
+<body>
+  <header>
+    <section class="paper-bar">
+      <nav class="segmented views" aria-label="视图">
+        <button data-view="top" aria-pressed="true">俯视</button>
+        <button data-view="side">侧视</button>
+        <button data-view="persp">透视</button>
+      </nav>
+      <div class="writeback">
+        <nav class="segmented modes" aria-label="回写">
+          <button data-mode="off">无</button>
+          <button data-mode="raw_dump">全量</button>
+          <button data-mode="progressive" aria-pressed="true">渐进</button>
+        </nav>
+        <input id="level" type="range" aria-label="回写层级" min="1" max="3" step="1" value="1">
+      </div>
+    </section>
+    <section class="actions">
+      <button id="clear" aria-label="新建空白画布" data-icon="new"></button>
+      <button id="import" aria-label="打开项目或草图" data-icon="import"></button>
+      <button id="save" data-icon="save" aria-label="下载项目 (.ssl)"></button>
+      <input type="file" id="file" hidden>
+      <button id="example" data-icon="scene">示例</button>
+      <i></i>
+      <button id="undo" aria-label="撤销" data-icon="undo" disabled></button>
+      <button id="redo" aria-label="重做" data-icon="redo" disabled></button>
+      <div class="export-wrap">
+        <button id="export" data-icon="export" aria-expanded="false">导出</button>
+        <div id="formats" hidden>
+          
+          <a href="#" download="scene.glb">GLB</a>
+          <a href="#" download="sketch.json">JSON</a>
+        </div>
+      </div>
+    </section>
+  </header>
+  <div id="notice" role="status" hidden>
+    <span id="message"></span>
+    <button id="discard">关闭</button>
+  </div>
+  <main>
+    <section id="paper">
+      <canvas id="sketch" aria-label="草图画布"></canvas>
+      <nav class="brushes" aria-label="绘图工具">
+        <button data-tool="ink" data-icon="ink" aria-label="自由画笔" aria-pressed="true"></button>
+        <button data-tool="cliff" aria-label="悬崖" data-icon="cliff"></button>
+        <button data-tool="path" aria-label="道路" data-icon="path"></button>
+        <button data-tool="house" data-icon="house" aria-label="房屋"></button>
+        <button data-tool="tree" data-icon="tree" aria-label="树"></button>
+        <button data-tool="pin" data-icon="pin" aria-label="俯视选位，切换侧视起稿"></button>
+        <button data-tool="arch" aria-label="拱门" data-icon="arch"></button>
+        <button data-tool="pillar" aria-label="石柱" data-icon="pillar"></button>
+        <i></i>
+        <button data-tool="modify" data-icon="modify" aria-label="修改" title="修改"></button>
+        <button data-tool="erase" data-icon="erase" aria-label="橡皮"></button>
+        <button data-tool="accept" data-icon="accept" aria-label="采纳"></button>
+        <button data-tool="reject" data-icon="reject" aria-label="拒绝"></button>
+      </nav>
+      <nav id="convert" hidden>
+        <select id="kind" aria-label="草图类型"></select>
+        <button id="make">建模</button>
+      </nav>
+      <button id="reconcile" data-icon="align" hidden>协调比例</button>
+    </section>
+    <section id="model">
+      <canvas id="viewport" aria-label="三维场景"></canvas>
+      <div id="panel" hidden>
+        <div class="row">
+          <select id="objects" aria-label="选择对象"></select>
+          <select id="parts" aria-label="选择部件"></select>
+          <button id="copy">复制</button>
+          <button id="remove">删除</button>
+        </div>
+        <div id="fields"></div>
+        <div class="row" id="partActions">
+          <input id="paint" type="color" aria-label="部件颜色">
+          <button id="redraw">改画</button>
+          <button id="restore">恢复部件</button>
+        </div>
+      </div>
+      <form id="assistant" autocomplete="off" novalidate hidden>
+        <div class="row"><input id="brief" maxlength="320" placeholder="怎样改这件资产？" aria-label="设计意图" required><button id="suggest">预览</button></div>
+        
+        <output id="result" role="status"></output>
+        <div class="row" id="review" hidden>
+          <button type="button" id="apply">采纳</button>
+          <button type="button" id="decline">拒绝</button>
+        </div>
+      </form>
+      <nav id="dock">
+        <button id="agent">离线 Agent</button>
+        <button id="player">人视</button>
+        <button id="objectsToggle" aria-label="对象与部件" data-icon="scene"></button>
+        <button id="sync" data-icon="sync" aria-label="同步相机" aria-pressed="false"></button>
+        <button id="refs" aria-pressed="true">原稿</button>
+      </nav>
+    </section>
+  </main>
+  
+  <script defer src="./studio.f81754eb28511ad8.js"></script>
+</body>
+</html>
